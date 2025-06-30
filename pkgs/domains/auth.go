@@ -1,3 +1,7 @@
 package domains
 
-type AuthUsecases interface{}
+type AuthUsecases interface {
+	SignIn() error
+	SignOut() error
+	Me()
+}

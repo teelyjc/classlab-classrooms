@@ -7,14 +7,20 @@ type Repositories struct {
 	SessionRepository    SessionRepository
 	ClassroomRepository  ClassroomRepository
 	AssignmentRepository AssignmentRepository
+	LessonRepository     LessonRepository
+	InvitationRepository InvitationRepository
+	SubmissionRepository SubmissionRepository
 }
 
 type Usecases struct {
-	AuthUsecases       AuthUsecases
-	UserUsecases       UserUsecases
-	SessionUsecases    SessionUsecases
-	ClassroomUsecases  ClassroomUsecases
 	AssignmentUsecases AssignmentUsecases
+	AuthUsecases       AuthUsecases
+	ClassroomUsecases  ClassroomUsecases
+	InvitationUsecases InvitationUsecases
+	LessonUsecases     LessonUsecases
+	SessionUsecases    SessionUsecases
+	SubmissionUsecases SubmissionUsecases
+	UserUsecases       UserUsecases
 }
 
 type Platforms struct {
