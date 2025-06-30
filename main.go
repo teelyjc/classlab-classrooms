@@ -55,19 +55,21 @@ func init() {
 
 // @title ClassLab Classroom Platform
 // @version 1.0.0
-// @description This is an api specs for ClassLab Students Platform.
+// @description An Open-Source Classroom Platform
 // @contact.name Tannatee Juchan
 // @contact.email teelyjc@gmail.com
 func main() {
 	repositories := &domains.Repositories{
-		ClassroomRepository: repositories.NewClassroomRepository(db),
-		UserRepository:      repositories.NewUserRepository(db),
+		AssignmentRepository: repositories.NewAssignmentRepository(db),
+		ClassroomRepository:  repositories.NewClassroomRepository(db),
+		InvitationRepository: repositories.NewInvitationRepository(db),
+		LessonRepository:     repositories.NewLessonRepository(db),
+		SessionRepository:    repositories.NewSessionRepository(db),
+		SubmissionRepository: repositories.NewSubmissionRepository(db),
+		UserRepository:       repositories.NewUserRepository(db),
 	}
 
-	usecases := &domains.Usecases{
-		ClassroomUsecases: usecases.NewClassroomUsecases(repositories.ClassroomRepository),
-		UserUsecases:      usecases.NewUserUsecases(repositories.UserRepository),
-	}
+	usecases := initUsecases(repositories)
 
 	server := server.New(cfg, repositories, usecases)
 	go server.Start()
@@ -77,4 +79,28 @@ func main() {
 	<-signals
 
 	server.Shutdown()
+}
+
+func initUsecases(repositories *domains.Repositories) *domains.Usecases {
+	assignmentUsecases := usecases.NewAssignmentUsecases(repositories.AssignmentRepository)
+	classroomsUsecases := usecases.NewClassroomUsecases(repositories.ClassroomRepository)
+	lessonUsecases := usecases.NewLessonUsecases(repositories.LessonRepository)
+	sessionUsecases := usecases.NewSessionUsecases(repositories.SessionRepository)
+	submissionUsecases := usecases.NewSubmissionUsecases(repositories.SubmissionRepository)
+	userUsecases := usecases.NewUserUsecases(repositories.UserRepository)
+	authUsecases := usecases.NewAuthUsecases(userUsecases, sessionUsecases)
+	invitationUsecases := usecases.NewInvitationUsecases(repositories.InvitationRepository)
+
+	usecases := &domains.Usecases{
+		AuthUsecases:       authUsecases,
+		AssignmentUsecases: assignmentUsecases,
+		ClassroomUsecases:  classroomsUsecases,
+		UserUsecases:       userUsecases,
+		InvitationUsecases: invitationUsecases,
+		SessionUsecases:    sessionUsecases,
+		SubmissionUsecases: submissionUsecases,
+		LessonUsecases:     lessonUsecases,
+	}
+
+	return usecases
 }
