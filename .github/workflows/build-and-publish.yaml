@@ -1,5 +1,5 @@
 name: build and publish
-run-name: ${{ github.actor }} is build and publishing an app
+run-name: ${{ github.actor }} is building an api images
 
 on:
   workflow_dispatch:
@@ -7,6 +7,10 @@ on:
       version:
         description: A version
         required: true
+
+permissions:
+  contents: read
+  packages: write
 
 jobs:
   build-and-publish:
