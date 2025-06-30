@@ -1,0 +1,18 @@
+{
+  "server": {
+    "host": "",
+    "port": "",
+    "cors": []
+  },
+  "auth": {
+    "secret": "",
+    "sessionExpiresTime": ""
+  },
+  "postgresql": {
+    "host": "",
+    "port": "",
+    "user": "",
+    "password": "",
+    "database": ""
+  }
+}

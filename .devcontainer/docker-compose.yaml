@@ -1,0 +1,53 @@
+name: classlab-platform
+
+services:
+  classlab:
+    container_name: classlab
+    build:
+      context: .
+      dockerfile: Dockerfile
+    volumes:
+      - ..:/workspace:cache
+    ports:
+      - 4000:80
+    depends_on:
+      - postgresql
+      - minio
+    networks:
+      - internal-classroom
+
+  postgresql:
+    container_name: postgresql
+    image: postgres:17-alpine
+    restart: always
+    volumes:
+      - ./.volumes/postgresql/:/var/lib/pgsql/data
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: HAHA_YOU_SEE_POSTGRESQL_PASSWORD_123@
+      POSTGRES_DB: classlab-classroom
+      PGDATA: /var/lib/pgsql/data
+      TZ: Asia/Bangkok
+    ports:
+      - 5432:5432
+    networks:
+      - internal-classroom
+
+  minio:
+    container_name: minio
+    image: bitnami/minio:2025
+    restart: always
+    environment:
+      MINIO_ROOT_USER: admin
+      MINIO_ROOT_PASSWORD: HAHA_YOU_SEE_MINIO_PASSWORD_123@
+      MINIO_BROWSER: on
+    volumes:
+      - ./.volumes/minio:/bitnami/minio/data
+    ports:
+      - 9000:9000
+      - 19000:9001
+    networks:
+      - internal-classroom
+
+networks:
+  internal-classroom:

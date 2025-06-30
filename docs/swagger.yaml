@@ -1,0 +1,184 @@
+definitions:
+  domains.ClassroomCreateOptions:
+    properties:
+      description:
+        type: string
+      title:
+        type: string
+    required:
+    - description
+    - title
+    type: object
+  domains.CreateUser:
+    properties:
+      email:
+        type: string
+      firstname:
+        type: string
+      lastname:
+        type: string
+      password:
+        type: string
+    type: object
+  domains.UpdateUser:
+    properties:
+      firstname:
+        type: string
+      lastname:
+        type: string
+      password:
+        type: string
+    type: object
+info:
+  contact:
+    email: teelyjc@gmail.com
+    name: Tannatee Juchan
+  description: This is an api specs for ClassLab Students Platform.
+  title: ClassLab Classroom Platform
+  version: 1.0.0
+paths:
+  /auth/me:
+    get:
+      consumes:
+      - application/json
+      produces:
+      - application/json
+      responses: {}
+      summary: Returns the current authenticated user's info.
+      tags:
+      - auth
+  /auth/signin:
+    post:
+      consumes:
+      - application/json
+      produces:
+      - application/json
+      responses: {}
+      summary: Handles user signin and begins the session.
+      tags:
+      - auth
+  /auth/signout:
+    delete:
+      consumes:
+      - application/json
+      produces:
+      - application/json
+      responses: {}
+      summary: Handles user signout and ends the session.
+      tags:
+      - auth
+  /classrooms:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: Offset of classrooms
+        in: path
+        name: offset
+        type: integer
+      - description: Limitation of classrooms
+        in: path
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses: {}
+      tags:
+      - classrooms
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Classroom Create Options
+        in: body
+        name: options
+        schema:
+          $ref: '#/definitions/domains.ClassroomCreateOptions'
+      produces:
+      - application/json
+      responses: {}
+      tags:
+      - classrooms
+  /classrooms/{classroomId}:
+    delete:
+      consumes:
+      - application/json
+      parameters:
+      - description: classroom id
+        in: path
+        name: classroomId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses: {}
+      tags:
+      - classrooms
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: classroom id
+        in: path
+        name: classroomId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses: {}
+      tags:
+      - classrooms
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: classroom id
+        in: path
+        name: classroomId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses: {}
+      tags:
+      - classrooms
+  /users/{userId}:
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: user id
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: update user
+        in: body
+        name: user
+        required: true
+        schema:
+          $ref: '#/definitions/domains.UpdateUser'
+      produces:
+      - application/json
+      responses: {}
+      summary: Updates the user
+      tags:
+      - users
+  /users/sign-up:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: create user
+        in: body
+        name: users
+        required: true
+        schema:
+          $ref: '#/definitions/domains.CreateUser'
+      produces:
+      - application/json
+      responses: {}
+      summary: Signs up user
+      tags:
+      - users
+swagger: "2.0"
