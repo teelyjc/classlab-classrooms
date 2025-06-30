@@ -1,10 +1,17 @@
 name: build and publish
-run-name: ${{ github.actor }} is building an api images
+run-name: ${{ github.actor }} is building for ${{ inputs.version }}
 
 on:
   workflow_dispatch:
     inputs:
+      platforms:
+        type: choice
+        description: build output for this built
+        options:
+          - linux/amd64
+          - linux/arm64
       version:
+        type: string
         description: A version
         required: true
 
@@ -37,7 +44,7 @@ jobs:
         with:
           context: .
           push: true
-          platforms: linux/amd64,linux/arm64
+          platforms: ${{ inputs.platforms }}
           tags: |
             ghcr.io/${{ github.repository }}:latest
             ghcr.io/${{github.repository}}/${{ inputs.version }}
