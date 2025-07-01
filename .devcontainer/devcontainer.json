@@ -15,7 +15,8 @@
         "golang.go",
         "usernamehw.errorlens",
         "ms-azuretools.vscode-docker",
-        "github.vscode-github-actions"
+        "github.vscode-github-actions",
+        "EditorConfig.EditorConfig"
       ]
     }
   },
