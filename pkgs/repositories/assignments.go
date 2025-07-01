@@ -17,13 +17,14 @@ func NewAssignmentRepository(db *platforms.PostgreSQLx) domains.AssignmentReposi
 	}
 }
 
-func (r *assignmentRepository) List(limit int, offset int) (assignments *[]domains.Assignment, err error) {
+func (r *assignmentRepository) List(limit int, offset int) (*[]domains.Assignment, error) {
+	var assignments []domains.Assignment
 	query := `SELECT a.* FROM public.assignments a LIMIT $1 OFFSET $2`
-	if err = r.db.DB.Select(&assignments, query, limit, offset); err != nil {
-		err = fmt.Errorf("cannot list all assignment, %w", err)
+	if err := r.db.DB.Select(&assignments, query, limit, offset); err != nil {
+		return nil, fmt.Errorf("cannot list all assignment, %w", err)
 	}
 
-	return
+	return &assignments, nil
 }
 
 func (r *assignmentRepository) Create(assignment *domains.Assignment) (err error) {
@@ -37,11 +38,12 @@ func (r *assignmentRepository) Create(assignment *domains.Assignment) (err error
 	return
 }
 
-func (r *assignmentRepository) Get(id string) (assignment *domains.Assignment, err error) {
+func (r *assignmentRepository) Get(id string) (*domains.Assignment, error) {
+	var assignment domains.Assignment
 	query := `SELECT c.* FROM public.assignments WHERE id = $1`
-	if err = r.db.DB.Get(&assignment, query, id); err != nil {
-		err = fmt.Errorf("cannot get assignment, %w", err)
+	if err := r.db.DB.Get(&assignment, query, id); err != nil {
+		return nil, fmt.Errorf("cannot get assignment, %w", err)
 	}
 
-	return
+	return &assignment, nil
 }
