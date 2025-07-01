@@ -2,7 +2,7 @@ package config
 
 type ConfigSpecs struct {
 	Server     ServerConfig     `json:"server" yaml:"server"`
-	Auth       AuthConfig       `json:"auth" yaml:"auth"`
+	Session    SessionConfig    `json:"session" yaml:"session"`
 	Postgresql PostgreSQLConfig `json:"postgresql" yaml:"postgresql"`
 	Storage    MinIOConfig      `json:"storage" yaml:"storage"`
 }
@@ -13,7 +13,7 @@ type ServerConfig struct {
 	Cors []string `json:"cors" yaml:"cors"`
 }
 
-type AuthConfig struct {
+type SessionConfig struct {
 	Secret             string `json:"secret" yaml:"secret"`
 	SessionExpiresTime string `json:"sessionExpiresTime" yaml:"sessionExpiresTime"`
 }
