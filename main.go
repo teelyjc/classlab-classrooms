@@ -69,10 +69,14 @@ func main() {
 		UserRepository:       repositories.NewUserRepository(db),
 	}
 
-	usecases := initUsecases(repositories)
+	usecases := initUsecases(cfg, repositories)
 
-	server := server.New(cfg, repositories, usecases)
-	go server.Start()
+	server := server.New(cfg, usecases)
+	go func() {
+		if err := server.Start(); err != nil {
+			zap.S().Fatal("❌ Cannot start server", zap.Error(err))
+		}
+	}()
 
 	signals := make(chan os.Signal, 1)
 	signal.Notify(signals, os.Interrupt, syscall.SIGINT, syscall.SIGTERM)
@@ -81,17 +85,17 @@ func main() {
 	server.Shutdown()
 }
 
-func initUsecases(repositories *domains.Repositories) *domains.Usecases {
+func initUsecases(cfg *config.ConfigSpecs, repositories *domains.Repositories) *domains.Usecases {
 	assignmentUsecases := usecases.NewAssignmentUsecases(repositories.AssignmentRepository)
 	classroomsUsecases := usecases.NewClassroomUsecases(repositories.ClassroomRepository)
 	lessonUsecases := usecases.NewLessonUsecases(repositories.LessonRepository)
-	sessionUsecases := usecases.NewSessionUsecases(repositories.SessionRepository)
+	sessionUsecases := usecases.NewSessionUsecases(&cfg.Session, repositories.SessionRepository)
 	submissionUsecases := usecases.NewSubmissionUsecases(repositories.SubmissionRepository)
 	userUsecases := usecases.NewUserUsecases(repositories.UserRepository)
 	authUsecases := usecases.NewAuthUsecases(userUsecases, sessionUsecases)
 	invitationUsecases := usecases.NewInvitationUsecases(repositories.InvitationRepository)
 
-	usecases := &domains.Usecases{
+	return &domains.Usecases{
 		AuthUsecases:       authUsecases,
 		AssignmentUsecases: assignmentUsecases,
 		ClassroomUsecases:  classroomsUsecases,
@@ -101,6 +105,4 @@ func initUsecases(repositories *domains.Repositories) *domains.Usecases {
 		SubmissionUsecases: submissionUsecases,
 		LessonUsecases:     lessonUsecases,
 	}
-
-	return usecases
 }
