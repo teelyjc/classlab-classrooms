@@ -9,14 +9,17 @@ import (
 )
 
 type ClassroomsController struct {
-	classroomUsecases domains.ClassroomUsecases
 	validator         *validator.Validator
+	classroomUsecases domains.ClassroomUsecases
 }
 
-func NewClassroomsController(validator *validator.Validator, classroomUsecases domains.ClassroomUsecases) *ClassroomsController {
+func NewClassroomsController(
+	validator *validator.Validator,
+	classroomUsecases domains.ClassroomUsecases,
+) *ClassroomsController {
 	return &ClassroomsController{
-		classroomUsecases: classroomUsecases,
 		validator:         validator,
+		classroomUsecases: classroomUsecases,
 	}
 }
 
@@ -60,7 +63,7 @@ func (c *ClassroomsController) List(ctx *fiber.Ctx) error {
 		return err
 	}
 
-	return response.New(ctx, 200, map[string]interface{}{
+	return response.New(ctx, 200, fiber.Map{
 		"classrooms": classrooms,
 	})
 }
