@@ -1,6 +1,8 @@
 package generators
 
 import (
+	"time"
+
 	"github.com/sony/sonyflake/v2"
 	"go.uber.org/zap"
 )
@@ -13,6 +15,7 @@ var (
 func init() {
 	settings := sonyflake.Settings{
 		MachineID: nil,
+		StartTime: time.Now(),
 	}
 
 	sf, err = sonyflake.New(settings)
