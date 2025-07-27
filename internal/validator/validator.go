@@ -17,7 +17,7 @@ func New() *Validator {
 	}
 }
 
-func (v *Validator) Validate(data interface{}) error {
+func (v *Validator) Validate(data any) error {
 	validationErrors := []errs.ValidationErr{}
 
 	verrs := v.validator.Struct(data)
@@ -31,5 +31,9 @@ func (v *Validator) Validate(data interface{}) error {
 		}
 	}
 
-	return errs.NewValidation(&validationErrors)
+	if len(validationErrors) > 0 {
+		return errs.NewValidation(&validationErrors)
+	}
+
+	return nil
 }
