@@ -14,22 +14,30 @@ type User struct {
 	UpdatedAt         time.Time `json:"updatedAt"         db:"updated_at"`
 }
 
-type CreateUser struct {
-	Email     string `json:"email"`
-	Password  string `json:"password"`
-	Firstname string `json:"firstname"`
-	Lastname  string `json:"lastname"`
-}
+type (
+	CreateUser struct {
+		Email     string `json:"email"`
+		Username  string `json:"username"`
+		Password  string `json:"password"`
+		Firstname string `json:"firstname"`
+		Lastname  string `json:"lastname"`
+	}
+	UpdateUser struct {
+		Password  string `json:"password"`
+		Firstname string `json:"firstname"`
+		Lastname  string `json:"lastname"`
+	}
+)
 
-type UpdateUser struct {
-	Password  string `json:"password"`
-	Firstname string `json:"firstname"`
-	Lastname  string `json:"lastname"`
-}
+type (
+	UserRepository interface {
+		Get(id string) (*User, error)
+		List(options *ListOptions) (*[]User, error)
+		Create(user *User) error
+		IsEmailAlreadyInUsed(email string) (bool, error)
+	}
 
-type UserRepository interface {
-	Get(id string) (*User, error)
-	List(options *ListOptions) (*[]User, error)
-}
-
-type UserUsecases interface{}
+	UserUsecases interface {
+		SignUp(create *CreateUser) error
+	}
+)

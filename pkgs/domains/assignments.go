@@ -1,6 +1,8 @@
 package domains
 
-import "time"
+import (
+	"time"
+)
 
 type AssignmentStatus string
 
@@ -11,8 +13,8 @@ const (
 
 // * NOTE: an assignment should be created within a classroom, and cannot be submitted if expired
 type Assignment struct {
-	Id          string           `json:"id"                  db:"id"`
-	ClassroomId string           `json:"classroomId"         db:"classroom_id"`
+	Id          int              `json:"id"                  db:"id"`
+	ClassroomId int              `json:"classroomId"         db:"classroom_id"`
 	Title       string           `json:"title"               db:"title"`
 	Description string           `json:"description"         db:"description"`
 	Status      AssignmentStatus `json:"status"              db:"status"`
@@ -21,10 +23,33 @@ type Assignment struct {
 	ExpiredAt   *time.Time       `json:"expiredAt,omitempty" db:"expired_at"`
 }
 
-type AssignmentRepository interface {
-	Create(*Assignment) error
-	List(limit int, offset int) (*[]Assignment, error)
-	Get(id string) (*Assignment, error)
+type CreateAssignment struct {
+	Title       string           `json:"title"`
+	Description string           `json:"description"`
+	Status      AssignmentStatus `json:"status"`
+	ExpiredAt   *time.Time       `json:"expiredAt,omitempty"`
 }
 
-type AssignmentUsecases interface{}
+type UpdateAssignment struct {
+	Title       string           `json:"title"`
+	Description string           `json:"description" `
+	Status      AssignmentStatus `json:"status"`
+	ExpiredAt   *time.Time       `json:"expiredAt,omitempty"`
+}
+
+type (
+	AssignmentRepository interface {
+		List(limit int, offset int) (*[]Assignment, error)
+		Get(classroomId int, assignmentId int) (*Assignment, error)
+		Create(*Assignment) error
+		Edit(*Assignment) error
+		Delete(classroomId int, assignmentId int) error
+	}
+	AssignmentUsecases interface {
+		List(*ListOptions) (*[]Assignment, error)
+		Get(classroomId int, assignmentId int) (*Assignment, error)
+		Create(classroomId int, assignment *CreateAssignment) error
+		Edit(classroomId int, assignmentId int, assignment *UpdateAssignment) error
+		Delete(classroomId int, assignmentId int) error
+	}
+)

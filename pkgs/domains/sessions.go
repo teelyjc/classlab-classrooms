@@ -11,6 +11,11 @@ type Session struct {
 	ExpiredAt time.Time `json:"expiredAt" db:"expired_at"`
 }
 
-type SessionRepository interface{}
-
-type SessionUsecases interface{}
+type (
+	SessionRepository interface {
+	}
+	SessionUsecases interface {
+		Sign(input string) string
+		UnSign(input string) string
+	}
+)
