@@ -16,10 +16,9 @@ func Logger() fiber.Handler {
 		defer func() {
 			e := time.Since(s)
 			status := ctx.Response().StatusCode()
-			id := GetRequestIdentifierFromCtx(ctx)
 
 			zap.S().
-				Infof("%d - %s %s %s %s", status, method, e.String(), path, id)
+				Infof("%d - %s %s %s", status, method, e.String(), path)
 		}()
 
 		chainErr := ctx.Next()
