@@ -89,7 +89,7 @@ func (s *Server) initRoutes() {
 	s.app.Delete("/auth/signout", authMiddleware, authController.SignOut)
 
 	/* Users */
-	s.app.Post("/users", authMiddleware, userController.Create)
+	s.app.Post("/users/signup", userController.Create)
 	s.app.Patch("/users/:userId", authMiddleware, userController.Update)
 	s.app.Get("/users/:userId/profile", authMiddleware, userController.GetProfile)
 	s.app.Get("/users/:userId/profile-image", authMiddleware, userController.GetProfilePicture)
