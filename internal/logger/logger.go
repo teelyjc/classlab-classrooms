@@ -2,33 +2,47 @@ package logger
 
 import (
 	"github.com/teelyjc/classlab-students-platform/internal/constants"
-
 	"go.uber.org/zap"
 	"go.uber.org/zap/zapcore"
 )
 
 func init() {
-	encoderConfig := zapcore.EncoderConfig{
-		TimeKey:          "T",
-		CallerKey:        "C",
-		LevelKey:         "L",
-		MessageKey:       "M",
-		EncodeTime:       zapcore.RFC3339TimeEncoder,
-		EncodeLevel:      zapcore.CapitalColorLevelEncoder,
-		LineEnding:       zapcore.DefaultLineEnding,
-		ConsoleSeparator: " ",
+	config := &zap.Config{
+		Level:       zap.NewAtomicLevelAt(zap.DebugLevel),
+		Development: constants.IsDevelopment,
+		Encoding: func() string {
+			if constants.IsDevelopment {
+				return "console"
+			} else {
+				return "json"
+			}
+		}(),
+		OutputPaths:      []string{"stderr"},
+		ErrorOutputPaths: []string{"stderr"},
+		EncoderConfig: zapcore.EncoderConfig{
+			TimeKey:    "timestamp",
+			LevelKey:   "level",
+			NameKey:    "logger",
+			CallerKey:  "caller",
+			MessageKey: "msg",
+			EncodeTime: zapcore.RFC3339TimeEncoder,
+			LineEnding: zapcore.DefaultLineEnding,
+			EncodeLevel: func() zapcore.LevelEncoder {
+				if constants.IsDevelopment {
+					return zapcore.CapitalColorLevelEncoder
+				} else {
+					return zapcore.CapitalLevelEncoder
+				}
+			}(),
+			EncodeCaller:     zapcore.ShortCallerEncoder,
+			ConsoleSeparator: " ",
+		},
 	}
 
-	config := zap.Config{
-		Level:             zap.NewAtomicLevelAt(zap.DebugLevel),
-		Development:       constants.IsDevelopment,
-		DisableStacktrace: false,
-		EncoderConfig:     encoderConfig,
-		Encoding:          "console",
-		OutputPaths:       []string{"stderr"},
-		ErrorOutputPaths:  []string{"stderr"},
+	logger, err := config.Build()
+	if err != nil {
+		panic(err)
 	}
 
-	logger := zap.Must(config.Build())
 	zap.ReplaceGlobals(logger)
 }
