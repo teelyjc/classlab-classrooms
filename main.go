@@ -36,19 +36,19 @@ func init() {
 
 	cfg, err = config.Load(configPath)
 	if err != nil {
-		zap.S().Fatal("❌ Cannot load config from file", zap.Error(err))
+		zap.S().Fatal("Cannot load config from file", zap.Error(err))
 	}
 	zap.S().Info("✅ Successfully loaded configuration")
 
 	db, err = platforms.NewPostgreSQLx(&cfg.Postgresql)
 	if err != nil {
-		zap.S().Fatal("❌ Cannot connect to PostgreSQL", zap.Error(err))
+		zap.S().Fatal("Cannot connect to PostgreSQL", zap.Error(err))
 	}
 	zap.S().Info("✅ Successfully connected to PostgreSQL")
 
 	storage, err = platforms.NewStorage(&cfg.Storage)
 	if err != nil {
-		zap.S().Fatal("❌ Cannot connect to MinIO", zap.Error(err))
+		zap.S().Fatal("Cannot connect to MinIO", zap.Error(err))
 	}
 	zap.S().Info("✅ Successfully connected to MinIO")
 }
@@ -62,7 +62,6 @@ func main() {
 	repositories := &domains.Repositories{
 		AssignmentRepository: repositories.NewAssignmentRepository(db),
 		ClassroomRepository:  repositories.NewClassroomRepository(db),
-		InvitationRepository: repositories.NewInvitationRepository(db),
 		LessonRepository:     repositories.NewLessonRepository(db),
 		SessionRepository:    repositories.NewSessionRepository(db),
 		SubmissionRepository: repositories.NewSubmissionRepository(db),
@@ -74,7 +73,7 @@ func main() {
 	server := server.New(cfg, usecases)
 	go func() {
 		if err := server.Start(); err != nil {
-			zap.S().Fatal("❌ Cannot start server", zap.Error(err))
+			zap.S().Fatal("Cannot start server", zap.Error(err))
 		}
 	}()
 
@@ -86,21 +85,19 @@ func main() {
 }
 
 func initUsecases(cfg *config.ConfigSpecs, repositories *domains.Repositories) *domains.Usecases {
-	assignmentUsecases := usecases.NewAssignmentUsecases(repositories.AssignmentRepository)
-	classroomsUsecases := usecases.NewClassroomUsecases(repositories.ClassroomRepository)
+	assignmentUsecases := usecases.NewAssignmentUsecases(storage, repositories.AssignmentRepository)
+	classroomsUsecases := usecases.NewClassroomUsecases(repositories.UserRepository, repositories.ClassroomRepository)
 	lessonUsecases := usecases.NewLessonUsecases(repositories.LessonRepository)
 	sessionUsecases := usecases.NewSessionUsecases(&cfg.Session, repositories.SessionRepository)
 	submissionUsecases := usecases.NewSubmissionUsecases(repositories.SubmissionRepository)
-	userUsecases := usecases.NewUserUsecases(repositories.UserRepository)
+	userUsecases := usecases.NewUserUsecases(storage, repositories.UserRepository)
 	authUsecases := usecases.NewAuthUsecases(userUsecases, sessionUsecases)
-	invitationUsecases := usecases.NewInvitationUsecases(repositories.InvitationRepository)
 
 	return &domains.Usecases{
 		AuthUsecases:       authUsecases,
 		AssignmentUsecases: assignmentUsecases,
 		ClassroomUsecases:  classroomsUsecases,
 		UserUsecases:       userUsecases,
-		InvitationUsecases: invitationUsecases,
 		SessionUsecases:    sessionUsecases,
 		SubmissionUsecases: submissionUsecases,
 		LessonUsecases:     lessonUsecases,
