@@ -4,7 +4,7 @@ import (
 	"strings"
 
 	"github.com/go-playground/validator/v10"
-	"github.com/teelyjc/classlab-students-platform/pkgs/domains/errs"
+	"github.com/teelyjc/classlab/pkgs/domains/errs"
 )
 
 type Validator struct {
