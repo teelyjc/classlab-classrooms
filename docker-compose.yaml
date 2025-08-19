@@ -1,0 +1,67 @@
+name: classlab-classrooms
+
+services:
+  postgresql:
+    image: postgres:17-alpine
+    restart: always
+    volumes:
+      - .classlab/postgresql:/var/lib/postgresql/data
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: HAHA_YOU_SEE_POSTGRESQL_PASSWORD_123@
+      POSTGRES_DB: classlab-classroom
+      PGDATA: /var/lib/postgresql/data
+      TZ: Asia/Bangkok
+    ports:
+      - 5432:5432
+
+  seaweedfs-master:
+    image: chrislusf/seaweedfs
+    ports:
+      - 9333:9333
+      - 19333:19333
+    command: "master -ip=seaweedfs-master -ip.bind=0.0.0.0"
+
+  seaweedfs-volume:
+    image: chrislusf/seaweedfs
+    ports:
+      - 8080:8080
+      - 18080:18080
+    command: 'volume -mserver="seaweedfs-master:9333" -ip.bind=0.0.0.0 -port=8080'
+    depends_on:
+      - seaweedfs-master
+
+  seaweedfs-filer:
+    image: chrislusf/seaweedfs
+    ports:
+      - 8888:8888
+      - 18888:18888
+    command: 'filer -master="seaweedfs-master:9333" -ip.bind=0.0.0.0'
+    tty: true
+    stdin_open: true
+    depends_on:
+      - seaweedfs-master
+      - seaweedfs-volume
+
+  seaweedfs-s3:
+    image: chrislusf/seaweedfs
+    ports:
+      - 8333:8333
+    command: 's3 -filer="seaweedfs-filer:8888" -config="/root/s3-config.json" -ip.bind=0.0.0.0'
+    volumes:
+      - ./configs/s3-config.json:/root/s3-config.json
+    depends_on:
+      - seaweedfs-master
+      - seaweedfs-volume
+      - seaweedfs-filer
+
+  seaweedfs-admin:
+    image: chrislusf/seaweedfs
+    ports:
+      - 23646:23646
+    command: "admin -masters=seaweedfs-master:9333"
+    depends_on:
+      - seaweedfs-master
+      - seaweedfs-volume
+      - seaweedfs-filer
+      - seaweedfs-s3
