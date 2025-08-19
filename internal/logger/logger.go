@@ -1,12 +1,12 @@
 package logger
 
 import (
-	"github.com/teelyjc/classlab-students-platform/internal/constants"
+	"github.com/teelyjc/classlab/internal/constants"
 	"go.uber.org/zap"
 	"go.uber.org/zap/zapcore"
 )
 
-func init() {
+func SetupLogger() {
 	config := &zap.Config{
 		Level:       zap.NewAtomicLevelAt(zap.DebugLevel),
 		Development: constants.IsDevelopment,
