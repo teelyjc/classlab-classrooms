@@ -1,7 +1,7 @@
 {
     "swagger": "2.0",
     "info": {
-        "description": "This is an api specs for ClassLab Students Platform.",
+        "description": "An Open-Source Classroom Platform",
         "title": "ClassLab Classroom Platform",
         "contact": {
             "name": "Tannatee Juchan",
@@ -98,7 +98,32 @@
                         "name": "options",
                         "in": "body",
                         "schema": {
-                            "$ref": "#/definitions/domains.ClassroomCreateOptions"
+                            "$ref": "#/definitions/domains.CreateClassroom"
+                        }
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/classrooms/join": {
+            "post": {
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "classrooms"
+                ],
+                "parameters": [
+                    {
+                        "description": "invitation code",
+                        "name": "code",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
                         }
                     }
                 ],
@@ -170,7 +195,7 @@
                 "responses": {}
             }
         },
-        "/users/sign-up": {
+        "/users/signup": {
             "post": {
                 "consumes": [
                     "application/json"
@@ -231,7 +256,7 @@
         }
     },
     "definitions": {
-        "domains.ClassroomCreateOptions": {
+        "domains.CreateClassroom": {
             "type": "object",
             "required": [
                 "description",
@@ -259,6 +284,9 @@
                     "type": "string"
                 },
                 "password": {
+                    "type": "string"
+                },
+                "username": {
                     "type": "string"
                 }
             }

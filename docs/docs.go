@@ -106,7 +106,32 @@ const docTemplate = `{
                         "name": "options",
                         "in": "body",
                         "schema": {
-                            "$ref": "#/definitions/domains.ClassroomCreateOptions"
+                            "$ref": "#/definitions/domains.CreateClassroom"
+                        }
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/classrooms/join": {
+            "post": {
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "classrooms"
+                ],
+                "parameters": [
+                    {
+                        "description": "invitation code",
+                        "name": "code",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
                         }
                     }
                 ],
@@ -178,7 +203,7 @@ const docTemplate = `{
                 "responses": {}
             }
         },
-        "/users/sign-up": {
+        "/users/signup": {
             "post": {
                 "consumes": [
                     "application/json"
@@ -239,7 +264,7 @@ const docTemplate = `{
         }
     },
     "definitions": {
-        "domains.ClassroomCreateOptions": {
+        "domains.CreateClassroom": {
             "type": "object",
             "required": [
                 "description",
@@ -268,6 +293,9 @@ const docTemplate = `{
                 },
                 "password": {
                     "type": "string"
+                },
+                "username": {
+                    "type": "string"
                 }
             }
         },
@@ -295,7 +323,7 @@ var SwaggerInfo = &swag.Spec{
 	BasePath:         "",
 	Schemes:          []string{},
 	Title:            "ClassLab Classroom Platform",
-	Description:      "This is an api specs for ClassLab Students Platform.",
+	Description:      "An Open-Source Classroom Platform",
 	InfoInstanceName: "swagger",
 	SwaggerTemplate:  docTemplate,
 	LeftDelim:        "{{",
