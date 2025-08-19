@@ -7,11 +7,9 @@ CREATE TABLE IF NOT EXISTS public.users (
   lastname VARCHAR(255),
   profile_picture_url TEXT,
   created_at TIMESTAMP,
-  updated_at TIMESTAMP
+  updated_at TIMESTAMP,
+  role VARCHAR(20)
 );
-
-INSERT INTO public.users (id, email, username, firstname, lastname, profile_picture_url, created_at, updated_at)
-VALUES ('0', 'teelyjc@gmail.com', 'teelyjc', 'Tannatee', 'Juchan', '/', NOW(), NOW());
 
 CREATE TABLE IF NOT EXISTS public.sessions (
   id VARCHAR(40) NOT NULL PRIMARY KEY,
@@ -62,7 +60,7 @@ CREATE TABLE IF NOT EXISTS public.assignments (
   updated_at TIMESTAMP,
   expired_at TIMESTAMP,
 
-  CONSTRAINT classroom_assignments PRIMARY KEY(classroom_id) REFERENCES public.classrooms(id) ON DELETE CASCADE
+  CONSTRAINT classroom_assignments FOREIGN KEY(classroom_id) REFERENCES public.classrooms(id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS public.lessons (
@@ -86,11 +84,13 @@ CREATE TABLE IF NOT EXISTS public.invitations (
 
 
 CREATE TABLE IF NOT EXISTS public.submissions (
-  id VARCHAR(40) NOT NULL PRIMARY KEY,
+  id INT NOT NULL PRIMARY KEY,
   user_id VARCHAR(40) NOT NULL,
+  classroom_id INT NOT NULL,
   assignment_id INT NOT NULL,
   created_at TIMESTAMP,
   updated_at TIMESTAMP,
+  paths TEXT[],
 
   CONSTRAINT submission_users FOREIGN KEY(user_id) REFERENCES public.users(id) ON DELETE CASCADE,
   CONSTRAINT submission_assignments FOREIGN KEY(assignment_id) REFERENCES public.assignments(id) ON DELETE CASCADE
