@@ -2,32 +2,39 @@ package server
 
 import (
 	"fmt"
-	"time"
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/gofiber/swagger"
+	"go.uber.org/zap"
 
-	"github.com/teelyjc/classlab-students-platform/internal/config"
-	"github.com/teelyjc/classlab-students-platform/internal/constants"
-	"github.com/teelyjc/classlab-students-platform/internal/validator"
-	"github.com/teelyjc/classlab-students-platform/pkgs/domains"
-	"github.com/teelyjc/classlab-students-platform/server/controllers"
-	"github.com/teelyjc/classlab-students-platform/server/hooks"
-	"github.com/teelyjc/classlab-students-platform/server/middlewares"
+	"github.com/teelyjc/classlab/internal/config"
+	"github.com/teelyjc/classlab/internal/constants"
+	"github.com/teelyjc/classlab/internal/server/controllers"
+	"github.com/teelyjc/classlab/internal/server/hooks"
+	"github.com/teelyjc/classlab/internal/server/middlewares"
+	"github.com/teelyjc/classlab/internal/validator"
+	"github.com/teelyjc/classlab/pkgs"
 
-	_ "github.com/teelyjc/classlab-students-platform/docs"
+	_ "github.com/teelyjc/classlab/docs"
 )
 
 type Server struct {
 	app      *fiber.App
 	config   *config.ConfigSpecs
-	usecases *domains.Usecases
+	services *pkgs.Services
 }
 
 func New(
 	cfg *config.ConfigSpecs,
-	usecases *domains.Usecases,
+	services *pkgs.Services,
 ) *Server {
+	return &Server{
+		config:   cfg,
+		services: services,
+	}
+}
+
+func (s *Server) Run() error {
 	app := fiber.New(fiber.Config{
 		DisableStartupMessage: true,
 		ErrorHandler:          middlewares.ErrorHandler(),
@@ -38,29 +45,21 @@ func New(
 
 	app.
 		Use(middlewares.Logger()).
-		Use(middlewares.Cors(&cfg.Server))
+		Use(middlewares.Cors(&s.config.Server))
 
-	return &Server{
-		app:      app,
-		config:   cfg,
-		usecases: usecases,
-	}
-}
-
-func (s *Server) Start() error {
+	s.app = app
 	s.initRoutes()
 
 	err := s.app.Listen(fmt.Sprintf("%s:%s", s.config.Server.Host, s.config.Server.Port))
 	if err != nil {
-		return fmt.Errorf("error, %w", err)
+		zap.S().Fatal("server is not listening", zap.Error(err))
 	}
 	return nil
 }
 
 func (s *Server) Shutdown() error {
-	err := s.app.ShutdownWithTimeout(5 * time.Second)
-	if err != nil {
-		return fmt.Errorf("error, %w", err)
+	if err := s.app.Shutdown(); err != nil {
+		zap.S().Error("server is not shutting down", zap.Error(err))
 	}
 	return nil
 }
@@ -68,16 +67,16 @@ func (s *Server) Shutdown() error {
 func (s *Server) initRoutes() {
 	validator := validator.New()
 
-	authMiddleware := middlewares.NewAuthMiddleware(s.usecases.AuthUsecases)
-	classroomMiddleware := middlewares.NewClassroomMiddleware(s.usecases.ClassroomUsecases)
-	assignmentMiddleware := middlewares.NewAssignmentMiddleware(s.usecases.AssignmentUsecases)
+	authMiddleware := middlewares.NewAuthMiddleware(s.services.AuthService)
+	classroomMiddleware := middlewares.NewClassroomMiddleware(s.services.ClassroomService)
+	assignmentMiddleware := middlewares.NewAssignmentMiddleware(s.services.AssignmentService)
 
-	assignmentController := controllers.NewAssignmentController(s.usecases.AssignmentUsecases)
-	authController := controllers.NewAuthController(s.usecases.AuthUsecases)
-	classroomController := controllers.NewClassroomsController(validator, s.usecases.ClassroomUsecases)
-	userController := controllers.NewUserController(s.usecases.UserUsecases)
-	submissionController := controllers.NewSubmissionController(s.usecases.SubmissionUsecases)
-	lessonController := controllers.NewLessonController(s.usecases.LessonUsecases)
+	assignmentController := controllers.NewAssignmentController(s.services.AssignmentService)
+	authController := controllers.NewAuthController(s.services.AuthService)
+	classroomController := controllers.NewClassroomsController(validator, s.services.ClassroomService)
+	userController := controllers.NewUserController(s.services.UserService)
+	submissionController := controllers.NewSubmissionController(s.services.SubmissionService)
+	lessonController := controllers.NewLessonController(s.services.LessonService)
 
 	if constants.IsDevelopment {
 		s.app.Get("/docs/*", swagger.HandlerDefault)
@@ -114,9 +113,9 @@ func (s *Server) initRoutes() {
 	s.app.Delete("/classrooms/:classroomId/assignments/:assignmentId", authMiddleware, classroomMiddleware, assignmentMiddleware, assignmentController.Delete)
 
 	/* Submission */
-	s.app.Post("/classrooms/:classroomId/submission", authMiddleware, classroomMiddleware, submissionController.Create)
-	s.app.Post("/classrooms/:classroomId/submission/:submissionId", authMiddleware, classroomMiddleware, submissionController.Update)
-	s.app.Delete("/classrooms/:classroomId/submission/:submissionId", authMiddleware, classroomMiddleware, submissionController.Delete)
+	s.app.Post("/classrooms/:classroomId/assignments/:assignmentId/submissions", authMiddleware, classroomMiddleware, assignmentMiddleware, submissionController.Create)
+	s.app.Post("/classrooms/:classroomId/assignments/:assignmentId/submissions/:submissionId", authMiddleware, classroomMiddleware, assignmentMiddleware)
+	s.app.Delete("/classrooms/:classroomId/assignments/:assignmentId/submissions/:submissionId", authMiddleware, classroomMiddleware, assignmentMiddleware)
 
 	/* Lesson */
 	s.app.Get("/classrooms/:classroomId/lessons/:lessonId", authMiddleware, classroomMiddleware, lessonController.Stream)

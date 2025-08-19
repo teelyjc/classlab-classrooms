@@ -5,7 +5,7 @@ import (
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/gofiber/fiber/v2/middleware/cors"
-	"github.com/teelyjc/classlab-students-platform/internal/config"
+	"github.com/teelyjc/classlab/internal/config"
 )
 
 func Cors(cfg *config.ServerConfig) fiber.Handler {

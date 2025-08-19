@@ -1,0 +1,125 @@
+package controllers
+
+import (
+	"github.com/gofiber/fiber/v2"
+	"github.com/teelyjc/classlab/internal/server/middlewares"
+	"github.com/teelyjc/classlab/internal/server/response"
+	"github.com/teelyjc/classlab/internal/server/utils"
+	"github.com/teelyjc/classlab/internal/validator"
+	"github.com/teelyjc/classlab/pkgs/classrooms"
+)
+
+type ClassroomsController struct {
+	validator        *validator.Validator
+	classroomService *classrooms.ClassroomService
+}
+
+func NewClassroomsController(
+	validator *validator.Validator,
+	classroomService *classrooms.ClassroomService,
+) *ClassroomsController {
+	return &ClassroomsController{
+		validator:        validator,
+		classroomService: classroomService,
+	}
+}
+
+// @Tags classrooms
+// @Accept json
+// @Produce json
+// @Param options body classrooms.CreateClassroom false "Classroom Create Options"
+// @Router /classrooms [post]
+func (c *ClassroomsController) Create(ctx *fiber.Ctx) error {
+	options := classrooms.CreateClassroom{}
+	user := middlewares.GetUserFromCtx(ctx)
+
+	var err error
+	if err = utils.Bind(ctx, &options); err != nil {
+		return err
+	}
+	if err := c.validator.Validate(&options); err != nil {
+		return err
+	}
+	if err = c.classroomService.Create(user.Id, &options); err != nil {
+		return err
+	}
+
+	return response.New(ctx, 201, nil)
+}
+
+// @Tags classrooms
+// @Accept json
+// @Produce json
+// @Param offset path int false "Offset of classrooms"
+// @Param limit path int false "Limitation of classrooms"
+// @Router /classrooms [get]
+func (c *ClassroomsController) List(ctx *fiber.Ctx) error {
+	user := middlewares.GetUserFromCtx(ctx)
+	classrooms, err := c.classroomService.List(user.Id, &classrooms.ListOptions{
+		Limit:  25,
+		Offset: 0,
+	})
+	if err != nil {
+		return err
+	}
+
+	return response.New(ctx, 200, classrooms)
+}
+
+// @Tags classrooms
+// @Accept json
+// @Produce json
+// @Param classroomId path string true "classroom id"
+// @Router /classrooms/{classroomId} [get]
+func (c *ClassroomsController) Get(ctx *fiber.Ctx) error {
+	classroom := middlewares.GetClassroomFromCtx(ctx)
+	return response.New(ctx, 200, classroom)
+}
+
+// @Tags classrooms
+// @Accept json
+// @Produce json
+// @Param code body string true "invitation code"
+// @Router /classrooms/join [post]
+func (c *ClassroomsController) JoinByInvitationCode(ctx *fiber.Ctx) error {
+	return response.New(ctx, 201, fiber.Map{})
+}
+
+func (c *ClassroomsController) ListInvitation(ctx *fiber.Ctx) error {
+	_ = middlewares.GetClassroomFromCtx(ctx)
+	return response.New(ctx, 201, fiber.Map{})
+}
+
+func (c *ClassroomsController) ListParticipants(ctx *fiber.Ctx) error {
+	_ = middlewares.GetClassroomFromCtx(ctx)
+	return response.New(ctx, 200, fiber.Map{})
+}
+
+func (c *ClassroomsController) CreateInvitationCode(ctx *fiber.Ctx) error {
+	_ = middlewares.GetClassroomFromCtx(ctx)
+	return response.New(ctx, 201, fiber.Map{})
+}
+
+func (c *ClassroomsController) DeleteInvitation(ctx *fiber.Ctx) error {
+	return response.New(ctx, 201, fiber.Map{})
+}
+
+// @Tags classrooms
+// @Accept json
+// @Produce json
+// @Param classroomId path string true "classroom id"
+// @Router /classrooms/{classroomId} [patch]
+func (*ClassroomsController) Update(ctx *fiber.Ctx) error {
+	_ = middlewares.GetClassroomFromCtx(ctx)
+	return nil
+}
+
+// @Tags classrooms
+// @Accept json
+// @Produce json
+// @Param classroomId path string true "classroom id"
+// @Router /classrooms/{classroomId} [delete]
+func (*ClassroomsController) Delete(ctx *fiber.Ctx) error {
+	_ = middlewares.GetClassroomFromCtx(ctx)
+	return nil
+}

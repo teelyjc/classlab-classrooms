@@ -4,8 +4,8 @@ import (
 	"errors"
 
 	"github.com/gofiber/fiber/v2"
-	"github.com/teelyjc/classlab-students-platform/pkgs/domains/errs"
-	"github.com/teelyjc/classlab-students-platform/server/response"
+	"github.com/teelyjc/classlab/internal/server/response"
+	"github.com/teelyjc/classlab/pkgs/domains/errs"
 	"go.uber.org/zap"
 )
 
@@ -20,10 +20,11 @@ func ErrorHandler() fiber.ErrorHandler {
 				code = status
 			}
 
-			zap.S().Error(e.Errors...)
+			zap.S().Error(e)
 			return response.Error(ctx, status, e)
 		}
 
+		zap.S().Error(e)
 		return ctx.Status(code).SendString("Huge apologies for this fine inconvenience…")
 	}
 }

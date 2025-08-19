@@ -2,7 +2,7 @@ package utils
 
 import (
 	"github.com/gofiber/fiber/v2"
-	"github.com/teelyjc/classlab-students-platform/pkgs/domains/errs"
+	"github.com/teelyjc/classlab/pkgs/domains/errs"
 )
 
 func Bind(ctx *fiber.Ctx, opt interface{}) error {
