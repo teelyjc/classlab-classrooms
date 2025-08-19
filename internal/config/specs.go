@@ -27,7 +27,7 @@ type PostgreSQLConfig struct {
 }
 
 type MinIOConfig struct {
-	EndPoint  string `json:"endPoint" yaml:"endPoint"`
+	Endpoint  string `json:"endpoint" yaml:"endpoint"`
 	AccessKey string `json:"accessKey" yaml:"accessKey"`
 	SecretKey string `json:"secretKey" yaml:"secretKey"`
 	Bucket    string `json:"bucket" yaml:"bucket"`
