@@ -1,4 +1,4 @@
-package domains
+package classrooms
 
 import (
 	"time"
@@ -20,6 +20,19 @@ type Classroom struct {
 	UpdatedAt   time.Time `json:"updatedAt"   db:"updated_at"`
 }
 
+type Invitation struct {
+	Id          int       `json:"id" db:"id"`
+	ClassroomId int       `json:"classroomId" db:"classroom_id"`
+	Code        string    `json:"code" db:"code"`
+	CreatedAt   time.Time `json:"createdAt" db:"created_at"`
+	ExpiredAt   time.Time `json:"expiredAt" db:"expired_at"`
+}
+
+type ListOptions struct {
+	Offset int `json:"offset"`
+	Limit  int `json:"limit"`
+}
+
 type ShortInfoClassroom struct {
 	Classroom
 	ParticipantCount int    `json:"participantCount" db:"participant_count"`
@@ -34,24 +47,6 @@ type ClassroomParticipant struct {
 	JoinedAt    time.Time                 `json:"joinedAt" db:"joined_at"`
 	Role        ClassroomParticipantRoles `json:"role" db:"role"`
 }
-
-type (
-	ClassroomRepository interface {
-		Create(userId string, classroom *Classroom) error
-		CreateInvitation(invitation *Invitation) error
-		DeleteInvitation(invitationId int) error
-		Get(id int) (*ShortInfoClassroom, error)
-		List(userId string, options *ListOptions) (*[]ShortInfoClassroom, error)
-		AddParticipant(userId string, classroomId int) error
-	}
-	ClassroomUsecases interface {
-		Create(userId string, classroom *CreateClassroom) error
-		CreateInvitation(classroomId int, expiresTime time.Time) error
-		List(userId string, options *ListOptions) (*[]ShortInfoClassroom, error)
-		Get(id int) (*ShortInfoClassroom, error)
-		JoinClassroom(userId string, classroomId int) error
-	}
-)
 
 type CreateClassroom struct {
 	Title       string `json:"title"       validate:"required"`

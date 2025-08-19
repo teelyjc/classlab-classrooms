@@ -1,4 +1,4 @@
-package domains
+package sessions
 
 import "time"
 
@@ -10,12 +10,3 @@ type Session struct {
 	CreatedAt time.Time `json:"createdAt" db:"created_at"`
 	ExpiredAt time.Time `json:"expiredAt" db:"expired_at"`
 }
-
-type (
-	SessionRepository interface {
-	}
-	SessionUsecases interface {
-		Sign(input string) string
-		UnSign(input string) string
-	}
-)

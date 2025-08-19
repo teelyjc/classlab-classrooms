@@ -1,4 +1,4 @@
-package domains
+package lessons
 
 import "time"
 
@@ -9,10 +9,3 @@ type Lesson struct {
 	CreatedAt   time.Time `json:"createdAt" db:"created_at"`
 	UpdatedAt   time.Time `json:"updatedAt" db:"updated_at"`
 }
-
-type (
-	LessonRepository interface {
-	}
-	LessonUsecases interface {
-	}
-)

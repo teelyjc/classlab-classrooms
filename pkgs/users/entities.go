@@ -1,6 +1,15 @@
-package domains
+package users
 
 import "time"
+
+type UserRole string
+
+var (
+	NormalUser UserRole = "Normal"
+	ProUser    UserRole = "Pro"
+)
+
+var DefaultUserProfileImage string = "/users/default.png"
 
 type User struct {
 	Id                string    `json:"id"                db:"id"`
@@ -12,6 +21,12 @@ type User struct {
 	ProfilePictureUrl *string   `json:"profilePictureUrl" db:"profile_picture_url"`
 	CreatedAt         time.Time `json:"createdAt"         db:"created_at"`
 	UpdatedAt         time.Time `json:"updatedAt"         db:"updated_at"`
+	Role              UserRole  `json:"role"              db:"role"`
+}
+
+type ListOptions struct {
+	Offset int `json:"offset"`
+	Limit  int `json:"limit"`
 }
 
 type (
@@ -26,22 +41,5 @@ type (
 		Password  string `json:"password"`
 		Firstname string `json:"firstname"`
 		Lastname  string `json:"lastname"`
-	}
-)
-
-type (
-	UserRepository interface {
-		Get(id string) (*User, error)
-		List(options *ListOptions) (*[]User, error)
-		Create(user *User) error
-		IsEmailAlreadyInUsed(email string) (bool, error)
-		GetByUsername(username string) (*User, error)
-		GetBySessionId(id string) (*User, error)
-	}
-
-	UserUsecases interface {
-		SignUp(create *CreateUser) error
-		GetUserByUsername(username string) (*User, error)
-		GetBySessionId(id string) (*User, error)
 	}
 )

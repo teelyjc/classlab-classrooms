@@ -1,8 +1,6 @@
-package domains
+package assignments
 
-import (
-	"time"
-)
+import "time"
 
 type AssignmentStatus string
 
@@ -23,6 +21,11 @@ type Assignment struct {
 	ExpiredAt   *time.Time       `json:"expiredAt,omitempty" db:"expired_at"`
 }
 
+type ListOptions struct {
+	Offset int `json:"offset"`
+	Limit  int `json:"limit"`
+}
+
 type CreateAssignment struct {
 	Title       string           `json:"title"`
 	Description string           `json:"description"`
@@ -36,20 +39,3 @@ type UpdateAssignment struct {
 	Status      AssignmentStatus `json:"status"`
 	ExpiredAt   *time.Time       `json:"expiredAt,omitempty"`
 }
-
-type (
-	AssignmentRepository interface {
-		List(limit int, offset int) (*[]Assignment, error)
-		Get(classroomId int, assignmentId int) (*Assignment, error)
-		Create(*Assignment) error
-		Edit(*Assignment) error
-		Delete(classroomId int, assignmentId int) error
-	}
-	AssignmentUsecases interface {
-		List(*ListOptions) (*[]Assignment, error)
-		Get(classroomId int, assignmentId int) (*Assignment, error)
-		Create(classroomId int, assignment *CreateAssignment) error
-		Edit(classroomId int, assignmentId int, assignment *UpdateAssignment) error
-		Delete(classroomId int, assignmentId int) error
-	}
-)
