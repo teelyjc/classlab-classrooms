@@ -38,6 +38,7 @@ func (s *Server) Run() error {
 	app := fiber.New(fiber.Config{
 		DisableStartupMessage: true,
 		ErrorHandler:          middlewares.ErrorHandler(),
+		ServerHeader:          "ClassLab",
 	})
 
 	app.Hooks().OnListen(hooks.OnListen)
@@ -83,7 +84,7 @@ func (s *Server) initRoutes() {
 	}
 
 	/* Auth */
-	s.app.Get("/auth/me", authMiddleware, authController.Me)
+	s.app.Get("/auth/current", authMiddleware, authController.Me)
 	s.app.Post("/auth/signin", authController.SignIn)
 	s.app.Delete("/auth/signout", authMiddleware, authController.SignOut)
 
@@ -113,12 +114,13 @@ func (s *Server) initRoutes() {
 	s.app.Delete("/classrooms/:classroomId/assignments/:assignmentId", authMiddleware, classroomMiddleware, assignmentMiddleware, assignmentController.Delete)
 
 	/* Submission */
+	s.app.Get("/classrooms/:classroomId/assignments/:assignmentId/submissions", authMiddleware, classroomMiddleware, assignmentMiddleware, submissionController.List)
 	s.app.Post("/classrooms/:classroomId/assignments/:assignmentId/submissions", authMiddleware, classroomMiddleware, assignmentMiddleware, submissionController.Create)
 	s.app.Post("/classrooms/:classroomId/assignments/:assignmentId/submissions/:submissionId", authMiddleware, classroomMiddleware, assignmentMiddleware)
 	s.app.Delete("/classrooms/:classroomId/assignments/:assignmentId/submissions/:submissionId", authMiddleware, classroomMiddleware, assignmentMiddleware)
 
 	/* Lesson */
-	s.app.Get("/classrooms/:classroomId/lessons/:lessonId", authMiddleware, classroomMiddleware, lessonController.Stream)
+	s.app.Get("/classrooms/:classroomId/lessons", lessonController.Stream)
 
 	s.app.Use(middlewares.NotFoundHandler())
 }
