@@ -46,8 +46,8 @@ CREATE TABLE IF NOT EXISTS public.participants (
 );
 
 CREATE TYPE assignment_status AS ENUM(
-  'Draft',
-  'Created'
+  'Created',
+  'Expired'
 );
 
 CREATE TABLE IF NOT EXISTS public.assignments (
@@ -84,14 +84,14 @@ CREATE TABLE IF NOT EXISTS public.invitations (
 
 
 CREATE TABLE IF NOT EXISTS public.submissions (
-  id INT NOT NULL PRIMARY KEY,
+  id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   user_id VARCHAR(40) NOT NULL,
-  classroom_id INT NOT NULL,
+  classroom_id BIGINT NOT NULL,
   assignment_id INT NOT NULL,
+  path TEXT,
   created_at TIMESTAMP,
-  updated_at TIMESTAMP,
-  paths TEXT[],
 
   CONSTRAINT submission_users FOREIGN KEY(user_id) REFERENCES public.users(id) ON DELETE CASCADE,
-  CONSTRAINT submission_assignments FOREIGN KEY(assignment_id) REFERENCES public.assignments(id) ON DELETE CASCADE
+  CONSTRAINT submission_assignments FOREIGN KEY(assignment_id) REFERENCES public.assignments(id) ON DELETE CASCADE,
+  CONSTRAINT submission_classrooms FOREIGN KEY(classroom_id) REFERENCES public.classrooms(id) ON DELETE CASCADE
 );
