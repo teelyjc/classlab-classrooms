@@ -5,8 +5,8 @@ import "time"
 type AssignmentStatus string
 
 const (
-	AssignmentStatusDraft   AssignmentStatus = "Draft"
 	AssignmentStatusCreated AssignmentStatus = "Created"
+	AssignmentStatusExpired AssignmentStatus = "Expired"
 )
 
 // * NOTE: an assignment should be created within a classroom, and cannot be submitted if expired

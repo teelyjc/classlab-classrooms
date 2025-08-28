@@ -22,8 +22,8 @@ func NewService(
 	}
 }
 
-func (u *AssignmentService) List(options *ListOptions) (*[]Assignment, error) {
-	assignments, err := u.assignmentRepository.List(options.Limit, options.Offset)
+func (u *AssignmentService) List(classroomId int, options *ListOptions) (*[]Assignment, error) {
+	assignments, err := u.assignmentRepository.List(classroomId, options.Limit, options.Offset)
 	if err != nil {
 		return nil, errs.New(errs.ErrListAssignment, "cannot list all assignments", err)
 	}

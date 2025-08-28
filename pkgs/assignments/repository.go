@@ -16,11 +16,11 @@ func NewRepository(db *database.SQL) *AssignmentRepository {
 	}
 }
 
-func (r *AssignmentRepository) List(limit int, offset int) (*[]Assignment, error) {
+func (r *AssignmentRepository) List(classroomId int, limit int, offset int) (*[]Assignment, error) {
 	var assignments []Assignment
 
-	query := `SELECT a.* FROM public.assignments a ORDER BY a.created_at DESC LIMIT $1 OFFSET $2 `
-	if err := r.db.DB.Select(&assignments, query, limit, offset); err != nil {
+	query := `SELECT a.* FROM public.assignments a WHERE a.classroom_id = $1 ORDER BY a.created_at DESC LIMIT $2 OFFSET $3`
+	if err := r.db.DB.Select(&assignments, query, classroomId, limit, offset); err != nil {
 		return nil, fmt.Errorf("cannot list all assignment, %w", err)
 	}
 
