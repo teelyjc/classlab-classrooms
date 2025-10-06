@@ -43,6 +43,11 @@ func (u *ClassroomService) Create(userId string, classroom *CreateClassroom) err
 	); err != nil {
 		return errs.New(errs.ErrCreateClassroom, "cannot create classroom", err)
 	}
+
+	expiresTime := time.Now().Add(24 * time.Hour)
+	if err := u.CreateInvitation(id, expiresTime); err != nil {
+		return errs.New(errs.ErrBadRequest, "cannot create invitation for classroom", err)
+	}
 	return nil
 }
 
@@ -63,6 +68,23 @@ func (u *ClassroomService) CreateInvitation(classroomId int, expiresTime time.Ti
 		return errs.New(errs.ErrBadRequest, "cannot create invitation", err)
 	}
 
+	return nil
+}
+
+func (u *ClassroomService) GetInvitationByClassroomId(classroomId int) (*Invitation, error) {
+	invitation, err := u.classroomRepository.GetInvitationByClassroonId(classroomId)
+	if err != nil {
+		return nil, err
+	}
+	return invitation, nil
+}
+
+func (u *ClassroomService) UpsertInvitationByClassroomId(classroomId int) error {
+	code := generators.GetString(8)
+	expiresTime := time.Now().Add(24 * time.Hour)
+	if err := u.classroomRepository.UpsertInvitationCode(classroomId, expiresTime, code); err != nil {
+		return err
+	}
 	return nil
 }
 
@@ -99,4 +121,20 @@ func (u *ClassroomService) JoinClassroom(userId string, classroomId int) error {
 		return errs.New(errs.ErrBadRequest, "unable to add participant", err)
 	}
 	return nil
+}
+
+func (u *ClassroomService) JoinByInvitationCode(userId string, code string) error {
+	if err := u.classroomRepository.JoinByInvitationCode(userId, code); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func (u *ClassroomService) ListParticipants(classroomId string) (*[]Participant, error) {
+	user, err := u.classroomRepository.ListParticipants(classroomId)
+	if err != nil {
+		return user, err
+	}
+	return user, nil
 }
