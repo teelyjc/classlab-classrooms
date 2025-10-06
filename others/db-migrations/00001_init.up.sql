@@ -6,8 +6,8 @@ CREATE TABLE IF NOT EXISTS public.users (
   firstname VARCHAR(255),
   lastname VARCHAR(255),
   profile_picture_url TEXT,
-  created_at TIMESTAMP,
-  updated_at TIMESTAMP,
+  created_at TIMESTAMPTZ,
+  updated_at TIMESTAMPTZ,
   role VARCHAR(20)
 );
 
@@ -16,17 +16,17 @@ CREATE TABLE IF NOT EXISTS public.sessions (
   user_id VARCHAR(40) NOT NULL,
   ip_address TEXT,
   user_agent TEXT,
-  created_at TIMESTAMP,
-  expired_at TIMESTAMP,
+  created_at TIMESTAMPTZ,
+  expired_at TIMESTAMPTZ,
   CONSTRAINT user_sessions FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS public.classrooms (
   id BIGINT NOT NULL PRIMARY KEY,
   title VARCHAR(255),
-  description VARCHAR(255),
-  created_at TIMESTAMP,
-  updated_at TIMESTAMP
+  description TEXT,
+  created_at TIMESTAMPTZ,
+  updated_at TIMESTAMPTZ
 );
 
 CREATE TYPE participant_role AS ENUM(
@@ -39,7 +39,7 @@ CREATE TABLE IF NOT EXISTS public.participants (
   id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   user_id VARCHAR(40) NOT NULL,
   classroom_id BIGINT NOT NULL,
-  joined_at TIMESTAMP,
+  joined_at TIMESTAMPTZ,
   role participant_role,
   CONSTRAINT user_participants FOREIGN KEY(user_id) REFERENCES public.users(id) ON DELETE CASCADE,
   CONSTRAINT classroom_participants FOREIGN KEY(classroom_id) REFERENCES public.classrooms(id) ON DELETE CASCADE
@@ -54,30 +54,36 @@ CREATE TABLE IF NOT EXISTS public.assignments (
   id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   classroom_id BIGINT,
   title VARCHAR(255),
-  description VARCHAR(255),
+  description TEXT,
   status assignment_status,
-  created_at TIMESTAMP,
-  updated_at TIMESTAMP,
-  expired_at TIMESTAMP,
+  created_at TIMESTAMPTZ,
+  updated_at TIMESTAMPTZ,
+  expired_at TIMESTAMPTZ,
 
   CONSTRAINT classroom_assignments FOREIGN KEY(classroom_id) REFERENCES public.classrooms(id) ON DELETE CASCADE
 );
 
+CREATE TYPE lesson_type AS ENUM('video', 'document');
+
 CREATE TABLE IF NOT EXISTS public.lessons (
   id VARCHAR(40) NOT NULL PRIMARY KEY,
   classroom_id BIGINT NOT NULL,
-  source_url TEXT,
-  created_at TIMESTAMP,
-  updated_at TIMESTAMP,
+  title VARCHAR(255) NOT NULL,
+  description TEXT,
+  type lesson_type,
+  source_key TEXT,
+  created_at TIMESTAMPTZ,
+  updated_at TIMESTAMPTZ,
   CONSTRAINT lessons_classroom FOREIGN KEY(classroom_id) REFERENCES public.classrooms(id) ON DELETE CASCADE
 );
+
 
 CREATE TABLE IF NOT EXISTS public.invitations (
   id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   classroom_id BIGINT NOT NULL,
   code VARCHAR(10),
-  created_at TIMESTAMP,
-  expired_at TIMESTAMP,
+  created_at TIMESTAMPTZ,
+  expired_at TIMESTAMPTZ,
 
   CONSTRAINT invitation_classroom FOREIGN KEY(classroom_id) REFERENCES public.classrooms(id) ON DELETE CASCADE
 );
@@ -89,7 +95,7 @@ CREATE TABLE IF NOT EXISTS public.submissions (
   classroom_id BIGINT NOT NULL,
   assignment_id INT NOT NULL,
   path TEXT,
-  created_at TIMESTAMP,
+  created_at TIMESTAMPTZ,
 
   CONSTRAINT submission_users FOREIGN KEY(user_id) REFERENCES public.users(id) ON DELETE CASCADE,
   CONSTRAINT submission_assignments FOREIGN KEY(assignment_id) REFERENCES public.assignments(id) ON DELETE CASCADE,
