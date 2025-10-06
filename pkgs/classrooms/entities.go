@@ -52,3 +52,15 @@ type CreateClassroom struct {
 	Title       string `json:"title"       validate:"required"`
 	Description string `json:"description" validate:"required"`
 }
+
+type JoinByInvitationCode struct {
+	Code string `json:"code"`
+}
+
+type Participant struct {
+	Id        string    `json:"id" db:"id"`
+	Firstname string    `json:"firstname" db:"firstname"`
+	Lastname  string    `json:"lastname" db:"lastname"`
+	JoinedAt  time.Time `json:"joinedAt" db:"joined_at"`
+	Role      string    `json:"role" db:"role"`
+}
