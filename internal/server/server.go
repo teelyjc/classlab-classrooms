@@ -39,6 +39,9 @@ func (s *Server) Run() error {
 		DisableStartupMessage: true,
 		ErrorHandler:          middlewares.ErrorHandler(),
 		ServerHeader:          "ClassLab",
+		StreamRequestBody:     true,
+		ReadBufferSize:        8192,
+		WriteBufferSize:       8192,
 	})
 
 	app.Hooks().OnListen(hooks.OnListen)
@@ -97,14 +100,15 @@ func (s *Server) initRoutes() {
 	/* Classrooms */
 	s.app.Get("/classrooms", authMiddleware, classroomController.List)
 	s.app.Post("/classrooms", authMiddleware, classroomController.Create)
-	s.app.Post("/classrooms/join", authMiddleware, classroomController.JoinByInvitationCode)
 	s.app.Delete("/classrooms", authMiddleware, classroomController.Delete)
 	s.app.Get("/classrooms/:classroomId", authMiddleware, classroomMiddleware, classroomController.Get)
 	s.app.Patch("/classrooms/:classroomId", authMiddleware, classroomMiddleware, classroomController.Update)
 	s.app.Get("/classrooms/:classroomId/participants", authMiddleware, classroomMiddleware, classroomController.ListParticipants)
 
-	s.app.Post("/classrooms/:classroomId/invitation", authMiddleware, classroomMiddleware, classroomController.CreateInvitationCode)
-	s.app.Get("/classrooms/:classroomId/invitation", authMiddleware, classroomMiddleware, classroomController.ListInvitation)
+	/* Invitation */
+	s.app.Post("/classrooms/invitation/join", authMiddleware, classroomController.JoinByInvitationCode)
+	s.app.Post("/classrooms/:classroomId/invitation", authMiddleware, classroomMiddleware, classroomController.UpsertInvitation)
+	s.app.Get("/classrooms/:classroomId/invitation", authMiddleware, classroomMiddleware, classroomController.GetInvitation)
 
 	/* Assignment */
 	s.app.Get("/classrooms/:classroomId/assignments", authMiddleware, classroomMiddleware, assignmentController.List)
@@ -116,11 +120,18 @@ func (s *Server) initRoutes() {
 	/* Submission */
 	s.app.Get("/classrooms/:classroomId/assignments/:assignmentId/submissions", authMiddleware, classroomMiddleware, assignmentMiddleware, submissionController.List)
 	s.app.Post("/classrooms/:classroomId/assignments/:assignmentId/submissions", authMiddleware, classroomMiddleware, assignmentMiddleware, submissionController.Create)
-	s.app.Post("/classrooms/:classroomId/assignments/:assignmentId/submissions/:submissionId", authMiddleware, classroomMiddleware, assignmentMiddleware)
+	s.app.Get("/classrooms/:classroomId/assignments/:assignmentId/submissions/:submissionId", authMiddleware, classroomMiddleware, assignmentMiddleware, submissionController.Get)
 	s.app.Delete("/classrooms/:classroomId/assignments/:assignmentId/submissions/:submissionId", authMiddleware, classroomMiddleware, assignmentMiddleware)
 
 	/* Lesson */
-	s.app.Get("/classrooms/:classroomId/lessons", lessonController.Stream)
+	s.app.Post("/classrooms/:classroomId/lessons/docs", classroomMiddleware, lessonController.UploadDocument)
+	s.app.Get("/classrooms/:classroomId/lessons/docs", classroomMiddleware, lessonController.ListDocuments)
+	s.app.Get("/classrooms/:classroomId/lessons/docs/:documentId", classroomMiddleware, lessonController.GetDocumentById)
+
+	s.app.Get("/classrooms/:classroomId/lessons", classroomMiddleware, lessonController.List)
+	s.app.Post("/classrooms/:classroomId/lessons", classroomMiddleware, lessonController.Create)
+	s.app.Get("/classrooms/:classroomId/lessons/:lessonId", classroomMiddleware, lessonController.GetById)
+	s.app.Get("/classrooms/:classroomId/lessons/:lessonId/content", classroomMiddleware, lessonController.Stream)
 
 	s.app.Use(middlewares.NotFoundHandler())
 }
