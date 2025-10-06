@@ -128,6 +128,46 @@ func (r *ClassroomRepository) CreateInvitation(invitation *Invitation) error {
 	return nil
 }
 
+func (r *ClassroomRepository) GetInvitationByClassroonId(classroomId int) (*Invitation, error) {
+	query := `SELECT i.* FROM public.invitations i WHERE i.classroom_id = $1 AND i.expired_at > $2 LIMIT 1`
+	var invitation Invitation
+	if err := r.db.DB.Get(&invitation, query, classroomId, time.Now()); err != nil {
+		if err == sql.ErrNoRows {
+			return nil, nil
+		}
+		return nil, fmt.Errorf("unable to retrieve invitation with classroom id = %d, %w", classroomId, err)
+	}
+	return &invitation, nil
+}
+
+func (r *ClassroomRepository) UpsertInvitationCode(classroomId int, expiresTime time.Time, code string) error {
+	query := `SELECT i.* FROM public.invitations i WHERE classroom_id = $1 LIMIT 1`
+	var invitation Invitation
+
+	if err := r.db.DB.Get(&invitation, query, classroomId); err != nil {
+		if err == sql.ErrNoRows {
+			query = `INSERT INTO public.invitations (classroom_id, code, created_at, expired_at)
+				VALUES ($1, $2, $3, $4)`
+			if _, err := r.db.DB.Exec(query, classroomId, code, time.Now(), expiresTime); err != nil {
+				return fmt.Errorf("unable to create invitation, %w", err)
+			}
+		} else {
+			return fmt.Errorf("unable to upsert invitation, %w", err)
+		}
+	} else {
+		query = `UPDATE public.invitations
+       SET
+         code = $1,
+         expired_at = $2
+     WHERE classroom_id = $3`
+		if _, err := r.db.DB.Exec(query, code, expiresTime, classroomId); err != nil {
+			return fmt.Errorf("unable to update invitation, %w", err)
+		}
+		return nil
+	}
+	return nil
+}
+
 func (r *ClassroomRepository) DeleteInvitation(invitationId int) error {
 	query := `DELETE FROM public.invitations WHERE id = $1`
 	if _, err := r.db.DB.Exec(query, invitationId); err != nil {
@@ -156,4 +196,58 @@ func (r *ClassroomRepository) AddParticipant(userId string, classroomId int) err
 
 		return nil
 	})
+}
+
+func (r *ClassroomRepository) JoinByInvitationCode(userId string, code string) error {
+	return r.db.ExecuteTx(func(tx *sqlx.Tx) error {
+		query := `SELECT
+		      COUNT(u.*)
+		  FROM public.users u
+		  INNER JOIN public.participants p
+		  ON p.user_id = u.id
+		  INNER JOIN public.invitations i
+		      ON i.classroom_id = p.classroom_id
+		  WHERE p.user_id = $1 AND i.code = $2`
+
+		i := 0
+
+		if err := tx.Get(&i, query, userId, code); err != nil {
+			return fmt.Errorf("unable to apply this code for this user: user = %s, code = %s, %w", userId, code, err)
+		}
+
+		if i > 0 {
+			return fmt.Errorf("unable to apply this code for add this user to classroom, already joined")
+		}
+
+		query = `SELECT c.* FROM public.classrooms c
+		INNER JOIN public.invitations i
+		  ON c.id = i.classroom_id
+		  WHERE i.code = $1`
+		var classroom Classroom
+		if err := tx.Get(&classroom, query, code); err != nil {
+			if err == sql.ErrNoRows {
+				return fmt.Errorf("unable to retrieve classroom, not found")
+			}
+			return fmt.Errorf("unable to retrieve classroom from this code, %w", err)
+		}
+
+		query = `INSERT INTO public.participants (user_id, classroom_id, joined_at, role)
+		VALUES ($1, $2, $3, $4)`
+		if _, err := tx.Exec(query, userId, classroom.Id, time.Now(), ClassroomMember); err != nil {
+			return fmt.Errorf("unable to apply this code to add this user: user = %s, code = %s, %w", userId, code, err)
+		}
+		return nil
+	})
+}
+
+func (r *ClassroomRepository) ListParticipants(classroomId string) (*[]Participant, error) {
+	users := []Participant{}
+	query := `SELECT u.id, u.firstname, u.lastname, p.joined_at, p.role
+  FROM public.users u
+  INNER JOIN public.participants p ON u.id = p.user_id
+  WHERE p.classroom_id = $1`
+	if err := r.db.DB.Select(&users, query, classroomId); err != nil {
+		return &users, fmt.Errorf("unable to listing participants for classroom id = %s, %w", classroomId, err)
+	}
+	return &users, nil
 }
