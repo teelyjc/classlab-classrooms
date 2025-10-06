@@ -20,11 +20,11 @@ func ErrorHandler() fiber.ErrorHandler {
 				code = status
 			}
 
-			zap.S().Error(e)
+			zap.S().Error(err)
 			return response.Error(ctx, status, e)
 		}
 
-		zap.S().Error(e)
+		zap.S().Error(err)
 		return ctx.Status(code).SendString("Huge apologies for this fine inconvenience…")
 	}
 }
