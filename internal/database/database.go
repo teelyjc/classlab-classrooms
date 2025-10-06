@@ -35,7 +35,7 @@ func (p *SQL) ExecuteTx(fn func(*sqlx.Tx) error) (err error) {
 	}
 
 	defer func() {
-		if r := recover(); err != nil {
+		if r := recover(); r != nil {
 			if rbErr := tx.Rollback(); err != nil {
 				err = fmt.Errorf("unable to rollback transaction, %v: %w", err, rbErr)
 			}
