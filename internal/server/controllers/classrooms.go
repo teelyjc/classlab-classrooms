@@ -1,6 +1,8 @@
 package controllers
 
 import (
+	"strconv"
+
 	"github.com/gofiber/fiber/v2"
 	"github.com/teelyjc/classlab/internal/server/middlewares"
 	"github.com/teelyjc/classlab/internal/server/response"
@@ -82,25 +84,43 @@ func (c *ClassroomsController) Get(ctx *fiber.Ctx) error {
 // @Param code body string true "invitation code"
 // @Router /classrooms/join [post]
 func (c *ClassroomsController) JoinByInvitationCode(ctx *fiber.Ctx) error {
+	user := middlewares.GetUserFromCtx(ctx)
+	var invitation classrooms.JoinByInvitationCode
+	if err := ctx.BodyParser(&invitation); err != nil {
+		return err
+	}
+
+	if err := c.classroomService.JoinByInvitationCode(user.Id, invitation.Code); err != nil {
+		return err
+	}
 	return response.New(ctx, 201, fiber.Map{})
 }
 
-func (c *ClassroomsController) ListInvitation(ctx *fiber.Ctx) error {
-	_ = middlewares.GetClassroomFromCtx(ctx)
-	return response.New(ctx, 201, fiber.Map{})
+func (c *ClassroomsController) GetInvitation(ctx *fiber.Ctx) error {
+	classroom := middlewares.GetClassroomFromCtx(ctx)
+	invitation, err := c.classroomService.GetInvitationByClassroomId(classroom.Id)
+	if err != nil {
+		return err
+	}
+	return response.New(ctx, 200, invitation)
 }
 
 func (c *ClassroomsController) ListParticipants(ctx *fiber.Ctx) error {
-	_ = middlewares.GetClassroomFromCtx(ctx)
-	return response.New(ctx, 200, fiber.Map{})
+	classroom := middlewares.GetClassroomFromCtx(ctx)
+	classroomId := strconv.Itoa(classroom.Id)
+
+	participants, err := c.classroomService.ListParticipants(classroomId)
+	if err != nil {
+		return err
+	}
+	return response.New(ctx, 200, participants)
 }
 
-func (c *ClassroomsController) CreateInvitationCode(ctx *fiber.Ctx) error {
-	_ = middlewares.GetClassroomFromCtx(ctx)
-	return response.New(ctx, 201, fiber.Map{})
-}
-
-func (c *ClassroomsController) DeleteInvitation(ctx *fiber.Ctx) error {
+func (c *ClassroomsController) UpsertInvitation(ctx *fiber.Ctx) error {
+	classroom := middlewares.GetClassroomFromCtx(ctx)
+	if err := c.classroomService.UpsertInvitationByClassroomId(classroom.Id); err != nil {
+		return err
+	}
 	return response.New(ctx, 201, fiber.Map{})
 }
 
