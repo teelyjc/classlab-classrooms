@@ -19,7 +19,7 @@ type S3Storage struct {
 
 type File struct {
 	ContentType string
-	Body        []byte
+	Body        io.ReadCloser
 	Size        int64
 }
 
@@ -52,6 +52,7 @@ func NewS3(cfg *config.MinIOConfig) (*S3Storage, error) {
 
 	return &S3Storage{
 		client: client,
+		cfg:    cfg,
 	}, nil
 }
 
@@ -59,38 +60,56 @@ func (p *S3Storage) Upload(content io.Reader, path string, filename string) erro
 	bucket := p.cfg.Bucket
 	key := fmt.Sprintf("%s/%s", path, filename)
 
-	if _, err := p.client.PutObject(context.Background(), &s3.PutObjectInput{
-		Body:   content,
-		Bucket: &bucket,
-		Key:    &key,
-	}); err != nil {
-		return fmt.Errorf("cannot upload file to storage, %w", err)
+	if p.client != nil {
+		if _, err := p.client.PutObject(context.Background(), &s3.PutObjectInput{
+			Body:   content,
+			Bucket: &bucket,
+			Key:    &key,
+		}); err != nil {
+			return fmt.Errorf("cannot upload file to storage, %w", err)
+		}
 	}
 
 	return nil
 }
 
-func (p *S3Storage) Get(url string) (*File, error) {
+func (p *S3Storage) Get(key string) (*s3.GetObjectOutput, error) {
 	bucket := p.cfg.Bucket
 	opt, err := p.client.GetObject(context.Background(), &s3.GetObjectInput{
 		Bucket: &bucket,
-		Key:    &url,
+		Key:    &key,
 	})
 	if err != nil {
 		return nil, fmt.Errorf("cannot get file from storage, %w", err)
 	}
-	defer opt.Body.Close()
 
-	bytes, err := io.ReadAll(opt.Body)
+	return opt, nil
+}
+
+func (p *S3Storage) GetObjectWithRange(key string, rangeHeader string) (*s3.GetObjectOutput, error) {
+	bucket := p.cfg.Bucket
+	opt, err := p.client.GetObject(context.Background(), &s3.GetObjectInput{
+		Bucket: &bucket,
+		Key:    &key,
+		Range:  &rangeHeader,
+	})
 	if err != nil {
-		return nil, fmt.Errorf("cannot read file from storage, %w", err)
+		return nil, fmt.Errorf("cannot get file from storage, %w", err)
 	}
 
-	return &File{
-		ContentType: *opt.ContentType,
-		Size:        *opt.ContentLength,
-		Body:        bytes,
-	}, nil
+	return opt, nil
+}
+
+func (p *S3Storage) GetObjectInfo(key string) (*s3.HeadObjectOutput, error) {
+	head, err := p.client.HeadObject(context.Background(), &s3.HeadObjectInput{
+		Bucket: &p.cfg.Bucket,
+		Key:    &key,
+	})
+	if err != nil {
+		return nil, fmt.Errorf("cannot get object info from storage, %w", err)
+	}
+
+	return head, nil
 }
 
 func (p *S3Storage) Delete(url string) error {
@@ -103,4 +122,8 @@ func (p *S3Storage) Delete(url string) error {
 		return fmt.Errorf("cannot delete file from storage, %w", err)
 	}
 	return nil
+}
+
+func (p *S3Storage) GetClient() *s3.Client {
+	return p.client
 }
