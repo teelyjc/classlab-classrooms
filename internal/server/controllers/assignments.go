@@ -19,7 +19,8 @@ func NewAssignmentController(assignmentService *assignments.AssignmentService) *
 }
 
 func (c *AssignmentController) List(ctx *fiber.Ctx) error {
-	assignments, err := c.assignmentService.List(&assignments.ListOptions{
+	classroom := middlewares.GetClassroomFromCtx(ctx)
+	assignments, err := c.assignmentService.List(classroom.Id, &assignments.ListOptions{
 		Limit:  25,
 		Offset: 0,
 	})
