@@ -3,7 +3,6 @@ name: classlab-classrooms
 services:
   postgresql:
     image: postgres:17-alpine
-    restart: always
     volumes:
       - .classlab/postgresql:/var/lib/postgresql/data
     environment:
@@ -14,6 +13,14 @@ services:
       TZ: Asia/Bangkok
     ports:
       - 5432:5432
+
+  pgadmin:
+    image: dpage/pgadmin4:9
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@teelyjc.dev
+      PGADMIN_DEFAULT_PASSWORD: password
+    ports:
+      - 8032:80
 
   seaweedfs-master:
     image: chrislusf/seaweedfs
