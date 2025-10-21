@@ -75,22 +75,5 @@ func (u *UserService) GetBySessionId(id string) (*User, error) {
 }
 
 func (u *UserService) GetProfile(userId string) (*storage.File, error) {
-	user, err := u.userRepository.Get(userId)
-	if err != nil {
-		return nil, err
-	}
-
-	if user.ProfilePictureUrl == nil {
-		defaultProfile, err := u.storage.Get(DefaultUserProfileImage)
-		if err != nil {
-			return defaultProfile, nil
-		}
-	}
-
-	profileImage, err := u.storage.Get(*user.ProfilePictureUrl)
-	if err != nil {
-		return nil, err
-	}
-
-	return profileImage, nil
+	return nil, nil
 }
