@@ -129,8 +129,16 @@ func (c *ClassroomsController) UpsertInvitation(ctx *fiber.Ctx) error {
 // @Produce json
 // @Param classroomId path string true "classroom id"
 // @Router /classrooms/{classroomId} [patch]
-func (*ClassroomsController) Update(ctx *fiber.Ctx) error {
-	_ = middlewares.GetClassroomFromCtx(ctx)
+func (c *ClassroomsController) Update(ctx *fiber.Ctx) error {
+	classroomUpdate := &classrooms.ClassroomUpdate{}
+	if err := ctx.BodyParser(classroomUpdate); err != nil {
+		return err
+	}
+
+	if err := c.classroomService.UpdateClassroom(classroomUpdate); err != nil {
+		return err
+	}
+
 	return nil
 }
 

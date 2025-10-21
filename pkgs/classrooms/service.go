@@ -138,3 +138,15 @@ func (u *ClassroomService) ListParticipants(classroomId string) (*[]Participant,
 	}
 	return user, nil
 }
+
+func (u *ClassroomService) UpdateClassroom(classroom *ClassroomUpdate) error {
+	if err := u.classroomRepository.UpdateClassroom(
+		&Classroom{
+			Id:          classroom.Id,
+			Title:       classroom.Title,
+			Description: classroom.Description,
+		}); err != nil {
+		return err
+	}
+	return nil
+}

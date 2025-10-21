@@ -64,3 +64,9 @@ type Participant struct {
 	JoinedAt  time.Time `json:"joinedAt" db:"joined_at"`
 	Role      string    `json:"role" db:"role"`
 }
+
+type ClassroomUpdate struct {
+	Id          int    `json:"id" db:"id"`
+	Title       string `json:"title" db:"title"`
+	Description string `json:"description" db:"description"`
+}

@@ -251,3 +251,16 @@ func (r *ClassroomRepository) ListParticipants(classroomId string) (*[]Participa
 	}
 	return &users, nil
 }
+
+func (r *ClassroomRepository) UpdateClassroom(classroom *Classroom) error {
+	query := `UPDATE public.classrooms
+  SET
+    title = :title,
+    description = :description,
+    updated_at = now()
+  WHERE id = :id`
+	if _, err := r.db.DB.NamedExec(query, classroom); err != nil {
+		return fmt.Errorf("unable to execute for updating classroom, %w", err)
+	}
+	return nil
+}
