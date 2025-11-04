@@ -28,9 +28,9 @@ func (r *LessonRepository) Create(lesson *Lesson) error {
 	return nil
 }
 
-func (r *LessonRepository) Delete(id string) error {
-	query := `DELETE FROM public.lessons WHERE id = $1`
-	if _, err := r.db.DB.Exec(query, id); err != nil {
+func (r *LessonRepository) Delete(id string, classroomId string) error {
+	query := `DELETE FROM public.lessons WHERE id = $1 AND classroom_id = $2`
+	if _, err := r.db.DB.Exec(query, id, classroomId); err != nil {
 		return fmt.Errorf("unable to execute to delete lesson, %w", err)
 	}
 	return nil
