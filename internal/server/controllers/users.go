@@ -1,8 +1,6 @@
 package controllers
 
 import (
-	"fmt"
-
 	"github.com/gofiber/fiber/v2"
 	"github.com/teelyjc/classlab/internal/server/response"
 	"github.com/teelyjc/classlab/pkgs/users"
@@ -31,7 +29,6 @@ func (c *UserController) Create(ctx *fiber.Ctx) error {
 	}
 
 	if err := c.userService.SignUp(&create); err != nil {
-		fmt.Printf("%+v", err)
 		return err
 	}
 	return response.New(ctx, 201, fiber.Map{})
