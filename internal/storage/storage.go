@@ -101,8 +101,9 @@ func (p *S3Storage) GetObjectWithRange(key string, rangeHeader string) (*s3.GetO
 }
 
 func (p *S3Storage) GetObjectInfo(key string) (*s3.HeadObjectOutput, error) {
+	bucket := p.cfg.Bucket
 	head, err := p.client.HeadObject(context.Background(), &s3.HeadObjectInput{
-		Bucket: &p.cfg.Bucket,
+		Bucket: &bucket,
 		Key:    &key,
 	})
 	if err != nil {
