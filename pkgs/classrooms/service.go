@@ -29,6 +29,10 @@ func (u *ClassroomService) Create(userId string, classroom *CreateClassroom) err
 		return errs.New(errs.ErrNotFound, "cannot get user", err)
 	}
 
+	if user.Role != users.ProUser {
+		return errs.New(errs.ErrBadRequest, "only pro user can create classroom")
+	}
+
 	id := generators.GetIntId()
 
 	if err := u.classroomRepository.Create(
@@ -77,6 +81,13 @@ func (u *ClassroomService) GetInvitationByClassroomId(classroomId int) (*Invitat
 		return nil, err
 	}
 	return invitation, nil
+}
+
+func (u *ClassroomService) RemoveParticipant(classroomId int, userId string) error {
+	if err := u.classroomRepository.RemoveParticipantByUserId(userId, classroomId); err != nil {
+		return err
+	}
+	return nil
 }
 
 func (u *ClassroomService) UpsertInvitationByClassroomId(classroomId int) error {
