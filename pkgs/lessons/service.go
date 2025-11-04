@@ -9,6 +9,7 @@ import (
 
 	"github.com/teelyjc/classlab/internal/generators"
 	"github.com/teelyjc/classlab/internal/storage"
+	"go.uber.org/zap"
 )
 
 type LessonService struct {
@@ -66,6 +67,14 @@ func (s *LessonService) Get(classroomId string, lessonId string) (*Lesson, error
 	return lesson, nil
 }
 
+func (c *LessonService) DeleteLessonById(lessonId string, classroomId string) error {
+	zap.S().Info(lessonId, " - ", classroomId)
+	if err := c.lessonRepository.Delete(lessonId, classroomId); err != nil {
+		return err
+	}
+	return nil
+}
+
 func (s *LessonService) GetStreamKeyFromLessonId(classroomId string, lessonId string) (string, error) {
 	lesson, err := s.lessonRepository.Get(classroomId, lessonId, TypeVideo)
 	if err != nil {
@@ -81,7 +90,7 @@ func (s *LessonService) Upload(content io.ReadCloser, metadata *LessonMetadata) 
 	extensionName := filepath.Ext(metadata.Filename)
 
 	id := generators.GetShortId()
-	filename := "/" + id + "." + strings.ReplaceAll(metadata.Title, " ", "-") + extensionName
+	filename := id + "." + strings.ReplaceAll(metadata.Title, " ", "-") + extensionName
 
 	lesson := &Lesson{
 		Id:          id,
@@ -90,7 +99,7 @@ func (s *LessonService) Upload(content io.ReadCloser, metadata *LessonMetadata) 
 		Description: metadata.Description,
 		CreatedAt:   currentTimestamp,
 		UpdatedAt:   currentTimestamp,
-		SourceKey:   path + filename,
+		SourceKey:   path + "/" + filename,
 		Type:        TypeVideo,
 	}
 
