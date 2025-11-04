@@ -4,23 +4,15 @@ services:
   postgresql:
     image: postgres:17-alpine
     volumes:
-      - .classlab/postgresql:/var/lib/postgresql/data
+      - ../.classlab/postgresql:/var/lib/postgresql/data
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: HAHA_YOU_SEE_POSTGRESQL_PASSWORD_123@
-      POSTGRES_DB: classlab-classroom
+      POSTGRES_DB: classlab-classroom-stagging
       PGDATA: /var/lib/postgresql/data
       TZ: Asia/Bangkok
     ports:
       - 5432:5432
-
-  pgadmin:
-    image: dpage/pgadmin4:9
-    environment:
-      PGADMIN_DEFAULT_EMAIL: admin@teelyjc.dev
-      PGADMIN_DEFAULT_PASSWORD: password
-    ports:
-      - 8032:80
 
   seaweedfs-master:
     image: chrislusf/seaweedfs
