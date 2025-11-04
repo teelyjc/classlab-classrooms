@@ -105,6 +105,19 @@ func (c *LessonController) GetDocumentById(ctx *fiber.Ctx) error {
 	return ctx.Send(content)
 }
 
+func (c *LessonController) DeleteLesson(ctx *fiber.Ctx) error {
+	classroom := middlewares.GetClassroomFromCtx(ctx)
+
+	var lessonId = ctx.Params("lessonId")
+
+	classroomId := strconv.Itoa(classroom.Id)
+	if err := c.lessonService.DeleteLessonById(lessonId, classroomId); err != nil {
+		return err
+	}
+
+	return response.New(ctx, 200, fiber.Map{})
+}
+
 func (c *LessonController) UploadDocument(ctx *fiber.Ctx) error {
 	classroom := middlewares.GetClassroomFromCtx(ctx)
 
