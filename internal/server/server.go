@@ -104,6 +104,7 @@ func (s *Server) initRoutes() {
 	s.app.Get("/classrooms/:classroomId", authMiddleware, classroomMiddleware, classroomController.Get)
 	s.app.Patch("/classrooms/:classroomId", authMiddleware, classroomMiddleware, classroomController.Update)
 	s.app.Get("/classrooms/:classroomId/participants", authMiddleware, classroomMiddleware, classroomController.ListParticipants)
+	s.app.Delete("/classrooms/:classroomId/participants/:participantId", authMiddleware, classroomMiddleware, classroomController.RemoveParticipant)
 
 	/* Invitation */
 	s.app.Post("/classrooms/invitation/join", authMiddleware, classroomController.JoinByInvitationCode)
@@ -131,6 +132,7 @@ func (s *Server) initRoutes() {
 	s.app.Get("/classrooms/:classroomId/lessons", classroomMiddleware, lessonController.List)
 	s.app.Post("/classrooms/:classroomId/lessons", classroomMiddleware, lessonController.Create)
 	s.app.Get("/classrooms/:classroomId/lessons/:lessonId", classroomMiddleware, lessonController.GetById)
+	s.app.Delete("/classrooms/:classroomId/lessons/:lessonId", classroomMiddleware, lessonController.DeleteLesson)
 	s.app.Get("/classrooms/:classroomId/lessons/:lessonId/content", classroomMiddleware, lessonController.Stream)
 
 	s.app.Use(middlewares.NotFoundHandler())
