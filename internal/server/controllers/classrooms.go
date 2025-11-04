@@ -96,6 +96,22 @@ func (c *ClassroomsController) JoinByInvitationCode(ctx *fiber.Ctx) error {
 	return response.New(ctx, 201, fiber.Map{})
 }
 
+func (c *ClassroomsController) RemoveParticipant(ctx *fiber.Ctx) error {
+	classroom := middlewares.GetClassroomFromCtx(ctx)
+	var params struct {
+		participantId string `params:"participantId"`
+	}
+
+	if err := ctx.ParamsParser(&params); err != nil {
+		return err
+	}
+
+	if err := c.classroomService.RemoveParticipant(classroom.Id, params.participantId); err != nil {
+		return err
+	}
+	return response.New(ctx, 200, fiber.Map{})
+}
+
 func (c *ClassroomsController) GetInvitation(ctx *fiber.Ctx) error {
 	classroom := middlewares.GetClassroomFromCtx(ctx)
 	invitation, err := c.classroomService.GetInvitationByClassroomId(classroom.Id)
@@ -147,7 +163,7 @@ func (c *ClassroomsController) Update(ctx *fiber.Ctx) error {
 // @Produce json
 // @Param classroomId path string true "classroom id"
 // @Router /classrooms/{classroomId} [delete]
-func (*ClassroomsController) Delete(ctx *fiber.Ctx) error {
-	_ = middlewares.GetClassroomFromCtx(ctx)
+func (c *ClassroomsController) Delete(ctx *fiber.Ctx) error {
+	// classroom := middlewares.GetClassroomFromCtx(ctx)
 	return nil
 }
