@@ -23,6 +23,13 @@ const (
 	ErrListAssignment StatusCode = iota + 2000
 )
 
+const (
+	ErrAccountInternal StatusCode = iota + 5000
+	ErrEmailConflict
+	ErrPasswordIncorrect
+	ErrUserNotFound
+)
+
 var ErrorStatusCodeToHttpStatus = map[StatusCode]int{
 	ErrBadRequest:      400,
 	ErrUnauthorized:    401,
@@ -40,4 +47,9 @@ var ErrorStatusCodeToHttpStatus = map[StatusCode]int{
 	ErrListClassroom:   400,
 
 	ErrListAssignment: 400,
+
+	ErrAccountInternal:   500,
+	ErrEmailConflict:     409,
+	ErrPasswordIncorrect: 400,
+	ErrUserNotFound:      404,
 }
