@@ -65,6 +65,11 @@ func (c *AssignmentController) Get(ctx *fiber.Ctx) error {
 }
 
 func (c *AssignmentController) Delete(ctx *fiber.Ctx) error {
-	// assignment := middlewares.GetAssignmentFromCtx(ctx)
+	assignment := middlewares.GetAssignmentFromCtx(ctx)
+	classroom := middlewares.GetClassroomFromCtx(ctx)
+
+	if err := c.assignmentService.Delete(classroom.Id, assignment.Id); err != nil {
+		return err
+	}
 	return response.New(ctx, 200, nil)
 }
