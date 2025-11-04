@@ -24,16 +24,16 @@ func NewService(storage *storage.S3Storage, userRepository *UserRepository) *Use
 func (u *UserService) SignUp(create *CreateUser) error {
 	isUsed, err := u.userRepository.IsEmailAlreadyInUsed(create.Email)
 	if err != nil {
-		return err
+		return errs.New(errs.ErrAccountInternal, "Cannot find duplicated email", err)
 	}
 
 	if isUsed {
-		return errs.New(errs.ErrConflict, "user is already in use")
+		return errs.New(errs.ErrEmailConflict, "Email was already in used!")
 	}
 
 	hashed, err := generators.GenerateBcrypt(create.Password)
 	if err != nil {
-		return err
+		return errs.New(errs.ErrAccountInternal, "Cannot generate user password", err)
 	}
 
 	currentTimestamp := time.Now()
@@ -51,7 +51,7 @@ func (u *UserService) SignUp(create *CreateUser) error {
 	}
 
 	if err := u.userRepository.Create(user); err != nil {
-		return err
+		return errs.New(errs.ErrAccountInternal, "Cannot create user", err)
 	}
 	return nil
 }
