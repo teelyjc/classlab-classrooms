@@ -42,6 +42,14 @@ func (r *ClassroomRepository) Create(userId string, classroom *Classroom) error 
 	})
 }
 
+func (r *ClassroomRepository) RemoveParticipantByUserId(userId string, classroomId int) error {
+	query := `DELETE FROM public.participants WHERE classroom_id = $1 AND user_id = $2`
+	if _, err := r.db.DB.Exec(query, classroomId, userId); err != nil {
+		return fmt.Errorf("unable to remove participant from classroom, %w", err)
+	}
+	return nil
+}
+
 func (r *ClassroomRepository) List(userId string, options *ListOptions) (*[]ShortInfoClassroom, error) {
 	classrooms := []ShortInfoClassroom{}
 	query := `
